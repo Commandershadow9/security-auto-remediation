@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: auto-remediation-prod
+  labels:
+    name: auto-remediation-prod
+    environment: production

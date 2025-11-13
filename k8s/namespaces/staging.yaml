@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: auto-remediation-staging
+  labels:
+    name: auto-remediation-staging
+    environment: staging

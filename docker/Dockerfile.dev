@@ -1,0 +1,34 @@
+# Development Dockerfile with hot-reload
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apk add --no-cache \
+    docker-cli \
+    git \
+    openssh-client \
+    curl \
+    bash \
+    sudo
+
+# Install Trivy
+RUN wget https://github.com/aquasecurity/trivy/releases/download/v0.48.0/trivy_0.48.0_Linux-64bit.tar.gz && \
+    tar zxvf trivy_0.48.0_Linux-64bit.tar.gz && \
+    mv trivy /usr/local/bin/ && \
+    rm trivy_0.48.0_Linux-64bit.tar.gz
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies (including dev dependencies)
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Expose port
+EXPOSE 3002
+
+# Start in development mode with hot-reload
+CMD ["npm", "run", "start:dev"]
