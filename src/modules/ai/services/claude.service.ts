@@ -12,13 +12,13 @@ export class ClaudeService {
   async analyzeVulnerability(vulnerability: NormalizedVulnerability): Promise<AIAnalysis> {
     const prompt = this.buildAnalysisPrompt(vulnerability);
 
-    this.logger.log(`Analyzing vulnerability ${vulnerability.id} with Claude`);
+    this.logger.log(`Analyzing vulnerability ${vulnerability.id} with Claude-3.5-Sonnet`);
 
     const startTime = Date.now();
-    const response = await this.poeClient.sendMessage('Claude-3-Opus', prompt);
+    const response = await this.poeClient.sendMessage('Claude-3.5-Sonnet', prompt);
     const duration = Date.now() - startTime;
 
-    this.logger.log(`Claude analysis completed in ${duration}ms`);
+    this.logger.log(`Claude-3.5-Sonnet analysis completed in ${duration}ms`);
 
     return this.parseResponse(response, vulnerability.id);
   }

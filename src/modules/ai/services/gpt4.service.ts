@@ -12,13 +12,13 @@ export class GPT4Service {
   async analyzeVulnerability(vulnerability: NormalizedVulnerability): Promise<AIAnalysis> {
     const prompt = this.buildAnalysisPrompt(vulnerability);
 
-    this.logger.log(`Analyzing vulnerability ${vulnerability.id} with GPT-4`);
+    this.logger.log(`Analyzing vulnerability ${vulnerability.id} with GPT-4o`);
 
     const startTime = Date.now();
-    const response = await this.poeClient.sendMessage('GPT-4-Turbo', prompt);
+    const response = await this.poeClient.sendMessage('GPT-4o', prompt);
     const duration = Date.now() - startTime;
 
-    this.logger.log(`GPT-4 analysis completed in ${duration}ms`);
+    this.logger.log(`GPT-4o analysis completed in ${duration}ms`);
 
     return this.parseResponse(response, vulnerability.id);
   }

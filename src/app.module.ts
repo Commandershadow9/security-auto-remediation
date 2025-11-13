@@ -10,6 +10,8 @@ import { GitModule } from './modules/git/git.module';
 import { KubernetesModule } from './modules/kubernetes/kubernetes.module';
 import { DiscordModule } from './modules/discord/discord.module';
 import { RemediationModule } from './modules/remediation/remediation.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { ApprovalModule } from './modules/approval/approval.module';
 import { HealthController } from './common/controllers/health.controller';
 
 @Module({
@@ -57,6 +59,8 @@ import { HealthController } from './common/controllers/health.controller';
     KubernetesModule,
     DiscordModule,
     RemediationModule,
+    AuditModule,
+    ApprovalModule,
   ],
   controllers: [HealthController],
   providers: [],

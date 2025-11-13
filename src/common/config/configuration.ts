@@ -23,8 +23,8 @@ export default () => ({
       cookie: process.env.POE_COOKIE,
     },
     models: {
-      gpt4: process.env.CHATGPT_MODEL || 'GPT-4-Turbo',
-      claude: process.env.CLAUDE_MODEL || 'Claude-3-Opus',
+      gpt4: process.env.CHATGPT_MODEL || 'GPT-4o',
+      claude: process.env.CLAUDE_MODEL || 'Claude-3.5-Sonnet',
     },
     minConfidence: parseInt(process.env.AI_MIN_CONFIDENCE, 10) || 80,
     timeoutSeconds: parseInt(process.env.AI_TIMEOUT_SECONDS, 10) || 120,
