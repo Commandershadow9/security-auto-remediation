@@ -1,0 +1,193 @@
+# ShadowOps Discord Bot Configuration
+# Kopiere diese Datei zu config.yaml und fülle deine Werte ein
+
+discord:
+  # Bot Token vom Discord Developer Portal
+  token: "YOUR_BOT_TOKEN_HERE"
+
+  # Deine Discord Server ID (Guild ID)
+  # Rechtsklick auf Server → ID kopieren (Entwicklermodus muss aktiviert sein)
+  guild_id: 123456789012345678
+
+channels:
+  # Haupt-Channel für alle Security-Alerts
+  # Wenn spezifische Channels null sind, werden Alerts hierhin gesendet
+  security_alerts: 987654321012345678
+
+  # Optional: Separate Channels für verschiedene Alert-Typen
+  # Setze auf null um den Haupt-Channel zu nutzen
+  fail2ban: null
+  crowdsec: null
+  docker_scans: null
+  backups: null
+  aide: null
+  ssh: null
+
+# Projekt-Konfiguration
+# Ermöglicht Tagging und Filterung von Alerts nach Projekt
+projects:
+  sicherheitsdienst:
+    enabled: true
+    tag: "🛡️ [SECURITY]"
+    color: 0xE74C3C  # Rot
+
+  nexus:
+    enabled: true
+    tag: "⚡ [NEXUS]"
+    color: 0x3498DB  # Blau
+
+  server:
+    enabled: true
+    tag: "🖥️ [SERVER]"
+    color: 0x95A5A6  # Grau
+
+# Alert-Einstellungen
+alerts:
+  # Minimale Severity für Alerts: LOW, MEDIUM, HIGH, CRITICAL
+  min_severity: "HIGH"
+
+  # Rate Limiting: Sekunden zwischen identischen Alerts (verhindert Spam)
+  rate_limit_seconds: 60
+
+  # Mention Rollen bei kritischen Alerts
+  mention_roles:
+    critical: null  # Discord Role ID für @mention bei CRITICAL
+    high: null      # Discord Role ID für @mention bei HIGH
+
+# 🤖 AI Security Auto-Remediation
+# Dual-AI Analyse für automatische Schwachstellen-Behebung
+ai:
+  # OpenAI API Key (für o1-preview und o1-mini)
+  # Hol dir einen Key von: https://platform.openai.com/api-keys
+  openai_api_key: "sk-proj-YOUR_OPENAI_API_KEY_HERE"
+
+  # Anthropic API Key (für Claude-3.5-Sonnet)
+  # Hol dir einen Key von: https://console.anthropic.com/
+  anthropic_api_key: "sk-ant-YOUR_ANTHROPIC_API_KEY_HERE"
+
+  # AI Models
+  models:
+    reasoning: "o1-preview"         # Für tiefes Reasoning bei komplexen CVEs
+    fast: "o1-mini"                 # Für schnelle einfache Fixes
+    code_understanding: "claude-3-5-sonnet-20241022"  # Für Code-Analyse
+
+  # Auto-Remediation Settings
+  auto_remediation:
+    enabled: true                   # Auto-Fix aktivieren
+
+    # APPROVAL MODE: paranoid, balanced, aggressive
+    # paranoid  = Bestätige ALLES (für Anfang empfohlen!)
+    # balanced  = Nur CRITICAL + Breaking Changes (Standard)
+    # aggressive = Fast alles automatisch (nur Database Changes)
+    approval_mode: "balanced"
+
+    min_confidence: 85              # Minimale AI Confidence (0-100)
+
+    # Approval Rules (für balanced/paranoid)
+    approval_rules:
+      require_for_severity:
+        - "CRITICAL"                # Immer bei CRITICAL
+      require_for_breaking_change: true   # Bei hohem Breaking Change Risk
+      require_for_database: true    # Immer bei Database Änderungen
+      require_for_components:       # Immer bei diesen Komponenten
+        - "authentication"
+        - "payment"
+        - "user-management"
+
+    # Nach Approval automatisch weitermachen?
+    auto_proceed_after_approval: true
+    approval_timeout_hours: 24
+
+    # Self-Healing: Retry bei Failures
+    retry:
+      max_attempts: 3               # Max 3 Versuche pro Fix
+      learn_from_failures: true     # AI sieht vorherige Fehler
+      escalate_after_max: true      # Bei 3x Failure → Human
+
+    # Safety Limits
+    safety:
+      max_concurrent_fixes: 3       # Max 3 Fixes parallel
+      max_fixes_per_hour: 10
+      max_fixes_per_day: 50
+
+      # Circuit Breaker: Stop bei zu vielen Failures
+      circuit_breaker:
+        enabled: true
+        failure_threshold: 5        # Stop nach 5 Failures
+        reset_timeout_minutes: 60
+
+    # Blacklist: NIEMALS auto-fixen!
+    blacklist:
+      packages:
+        - "stripe"
+        - "paypal-sdk"
+      components:
+        - "payment-gateway"
+
+    # Cache
+    cache_ttl_days: 7               # AI-Decision Cache (Kostenoptimierung)
+
+  # Event-Driven Scanning (EFFICIENT Mode)
+  scan_intervals:
+    # ANGRIFFE: Echtzeit (30 Sekunden)
+    realtime_threats:
+      crowdsec_seconds: 30
+      fail2ban_seconds: 30
+      ssh_monitoring_seconds: 30
+
+    # FILE INTEGRITY: Mittel (15 Minuten)
+    file_integrity:
+      aide_minutes: 15
+
+    # CVE SCANS: Regelmäßig (6 Stunden)
+    vulnerability_scans:
+      trivy_hours: 6
+      npm_audit_hours: 6
+      pip_audit_hours: 6
+      bandit_hours: 12
+
+    # Nach Fix: Automatischer Re-Scan
+    rescan_after_fix:
+      enabled: true
+      delay_minutes: 2
+
+  # Git Configuration für Auto-Fixes
+  git:
+    author_name: "ShadowOps Security Bot"
+    author_email: "security@your-domain.com"
+    branch_prefix: "auto-fix/"      # Branch Namen: auto-fix/20241113-CVE-XXX
+
+  # Kubernetes Deployment (optional)
+  kubernetes:
+    enabled: false                  # K8s Deployment aktivieren
+    kubeconfig: "~/.kube/config"
+    namespace_staging: "staging"
+    namespace_prod: "production"
+    progressive_rollout: true       # 25% → 50% → 100% Rollout
+
+# Log-Pfade (normalerweise nicht ändern)
+log_paths:
+  fail2ban: "/var/log/fail2ban/fail2ban.log"
+  crowdsec: "/var/log/crowdsec.log"
+  crowdsec_api: "/var/log/crowdsec_api.log"
+  aide: "/var/log/aide/aideinit.log"
+  docker_scans: "/var/log/trivy-scans"
+  auth: "journalctl"  # Nutzt journalctl für SSH-Logs
+  backup: "/var/backups/sicherheitsdienst-db"
+
+# Command Permissions
+permissions:
+  # User IDs die Admin-Commands nutzen dürfen
+  admins:
+    - 123456789012345678  # Deine Discord User ID
+
+# Bot-Verhalten
+bot:
+  # Status-Nachricht
+  status: "🔒 Monitoring Security"
+
+  # Auto-Reconnect bei Verbindungsproblemen
+  auto_reconnect: true
+
+  # Debug-Modus (mehr Logs)
+  debug: false
